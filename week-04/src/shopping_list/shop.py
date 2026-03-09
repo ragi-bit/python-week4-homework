@@ -1,79 +1,72 @@
-import json
 import sys
-import os
-
-CONTACTS_FILE = "contacts.json"
-
-
-def load_contacts():
-    if not os.path.exists(CONTACTS_FILE):
-        return []
-
-    with open(CONTACTS_FILE, "r", encoding="utf-8") as f:
-        return json.load(f)
+from storage import load_list, save_list
+from utils import calc_grand_total, count_units
 
 
-def save_contacts(contacts):
-    with open(CONTACTS_FILE, "w", encoding="utf-8") as f:
-        json.dump(contacts, f, indent=2, ensure_ascii=False)
+def add_item(name, qty, price):
 
+    items = load_list()
 
-def add_contact(name, phone):
-    contacts = load_contacts()
-
-    contacts.append({
+    items.append({
         "name": name,
-        "phone": phone
+        "qty": int(qty),
+        "price": float(price)
     })
 
-    save_contacts(contacts)
+    save_list(items)
 
-    print(f"✓ Pievienots: {name} ({phone})")
+    print(f"Pievienots: {name} x{qty} ({price} EUR)")
 
 
-def list_contacts():
-    contacts = load_contacts()
+def list_items():
 
-    if not contacts:
-        print("Kontaktu nav.")
+    items = load_list()
+
+    if not items:
+        print("Saraksts ir tukšs")
         return
 
-    print("Kontakti:")
+    print("Iepirkumu saraksts:")
 
-    for i, c in enumerate(contacts, 1):
-        print(f"{i}. {c['name']} — {c['phone']}")
+    for i, item in enumerate(items, 1):
+        print(f"{i}. {item['name']} — {item['qty']} x {item['price']} EUR")
 
 
-def search_contacts(query):
-    contacts = load_contacts()
+def total():
 
-    results = [
-        c for c in contacts
-        if query.lower() in c["name"].lower()
-    ]
+    items = load_list()
 
-    print(f"Atrasti {len(results)} kontakti:")
+    total_price = calc_grand_total(items)
 
-    for i, c in enumerate(results, 1):
-        print(f"{i}. {c['name']} — {c['phone']}")
+    print("Kopējā summa:", round(total_price, 2), "EUR")
+
+
+def clear():
+
+    save_list([])
+
+    print("Saraksts notīrīts")
 
 
 def main():
 
     if len(sys.argv) < 2:
-        print("Komandas: add, list, search")
+        print("Komandas: add, list, total, clear")
         return
 
     command = sys.argv[1]
 
     if command == "add":
-        add_contact(sys.argv[2], sys.argv[3])
+        add_item(sys.argv[2], sys.argv[3], sys.argv[4])
 
     elif command == "list":
-        list_contacts()
+        list_items()
 
-    elif command == "search":
-        search_contacts(sys.argv[2])
+    elif command == "total":
+        total()
+
+    elif command == "clear":
+        clear()
 
 
 if __name__ == "__main__":
