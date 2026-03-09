@@ -1,11 +1,11 @@
 import sys
-from storage import load_list, save_list
-from utils import calc_grand_total, count_units
+import storage
+import utils
 
 
 def add_item(name, qty, price):
 
-    items = load_list()
+    items = storage.load_list()
 
     items.append({
         "name": name,
@@ -13,14 +13,14 @@ def add_item(name, qty, price):
         "price": float(price)
     })
 
-    save_list(items)
+    storage.save_list(items)
 
     print(f"Pievienots: {name} x{qty} ({price} EUR)")
 
 
 def list_items():
 
-    items = load_list()
+    items = storage.load_list()
 
     if not items:
         print("Saraksts ir tukšs")
@@ -34,16 +34,16 @@ def list_items():
 
 def total():
 
-    items = load_list()
+    items = storage.load_list()
 
-    total_price = calc_grand_total(items)
+    total_price = utils.calc_grand_total(items)
 
     print("Kopējā summa:", round(total_price, 2), "EUR")
 
 
 def clear():
 
-    save_list([])
+    storage.save_list([])
 
     print("Saraksts notīrīts")
 
@@ -67,6 +67,9 @@ def main():
 
     elif command == "clear":
         clear()
+
+    else:
+        print("Nezināma komanda")
 
 
 if __name__ == "__main__":
